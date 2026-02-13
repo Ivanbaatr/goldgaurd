@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Money counter - 금시세</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 20px auto; padding: 20px; line-height: 1.6; background: #f4f4f4; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { border-bottom: 2px solid #ffd700; padding-bottom: 5px; color: #333; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.9em; color: #666; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #333; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #555; }
+        .result-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .result-table th, .result-table td { border: 1px solid #eee; padding: 10px; text-align: center; }
+        .result-table th { background: #fafafa; font-weight: bold; }
+        .price { color: #d32f2f; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>💰 Money counter</h1>
+
+    <div class="card">
+        <h2>시세 입력</h2>
+        <div class="input-group">
+            <label>국내 매입가</label>
+            <input type="number" id="domesticBuy" placeholder="0">
+        </div>
+        <div class="input-group">
+            <label>국내 판매가</label>
+            <input type="number" id="domesticSell" placeholder="0">
+        </div>
+        <hr>
+        <div class="input-group">
+            <label>도매 매입가</label>
+            <input type="number" id="wholesaleBuy" placeholder="0">
+        </div>
+        <div class="input-group">
+            <label>도매 판매가</label>
+            <input type="number" id="wholesaleSell" placeholder="0">
+        </div>
+        <button onclick="savePrices()">시세 업데이트</button>
+    </div>
+
+    <div class="card">
+        <h2>현재 적용 시세</h2>
+        <table class="result-table">
+            <tr>
+                <th>구분</th>
+                <th>매입 (Buy)</th>
+                <th>판매 (Sell)</th>
+            </tr>
+            <tr>
+                <td>국내</td>
+                <td><span id="viewDomBuy" class="price">-</span></td>
+                <td><span id="viewDomSell" class="price">-</span></td>
+            </tr>
+            <tr>
+                <td>도매</td>
+                <td><span id="viewWhoBuy" class="price">-</span></td>
+                <td><span id="viewWhoSell" class="price">-</span></td>
+            </tr>
+        </table>
+        <p style="font-size: 0.8em; color: #999; text-align: right;" id="updateTime"></p>
+    </div>
+
+    <script>
+        // 저장 기능
+        function savePrices() {
+            const data = {
+                domBuy: document.getElementById('domesticBuy').value,
+                domSell: document.getElementById('domesticSell').value,
+                whoBuy: document.getElementById('wholesaleBuy').value,
+                whoSell: document.getElementById('wholesaleSell').value,
+                time: new Date().toLocaleString()
+            };
+            localStorage.setItem('goldPrices', JSON.stringify(data));
+            displayPrices();
+            alert('시세가 저장되었습니다.');
+        }
+
+        // 화면 표시 기능
+        function displayPrices() {
+            const saved = localStorage.getItem('goldPrices');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('viewDomBuy').innerText = Number(data.domBuy).toLocaleString() + '원';
+                document.getElementById('viewDomSell').innerText = Number(data.domSell).toLocaleString() + '원';
+                document.getElementById('viewWhoBuy').innerText = Number(data.whoBuy).toLocaleString() + '원';
+                document.getElementById('viewWhoSell').innerText = Number(data.whoSell).toLocaleString() + '원';
+                document.getElementById('updateTime').innerText = "최근 업데이트: " + data.time;
+            }
+        }
+
+        // 페이지 로드 시 기존 데이터 불러오기
+        window.onload = displayPrices;
+    </script>
+</body>
+</html>
